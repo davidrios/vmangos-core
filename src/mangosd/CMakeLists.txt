@@ -71,6 +71,7 @@ include_directories(
   ${ACE_INCLUDE_DIR}
   ${MYSQL_INCLUDE_DIR}
   ${OPENSSL_INCLUDE_DIR}
+  ${READLINE_INCLUDE_DIR}
 )
 
 if(WIN32)
@@ -136,6 +137,7 @@ if(UNIX)
     ${OPENSSL_LIBRARIES}
     ${OPENSSL_EXTRA_LIBRARIES}
     ${ZLIB_LIBRARIES}
+    ${READLINE_LIBRARY}
   )
 endif()
 

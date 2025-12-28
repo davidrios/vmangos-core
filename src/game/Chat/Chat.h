@@ -189,6 +189,9 @@ class ChatHandler
         void CheckIntegrity(ChatCommand *table, ChatCommand *parentCommand);
         static void FillFullCommandsName(ChatCommand* table, std::string prefix);
         static ChatCommand* getCommandTable();
+
+    public:
+        static ChatCommand* GetCommandTablePublic() { return getCommandTable(); } 
         
         bool HandleAnticheatCommand(char*);
         bool HandleReloadAnticheatCommand(char*);
