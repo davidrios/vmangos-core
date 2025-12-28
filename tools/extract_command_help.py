@@ -70,7 +70,7 @@ def scan_file(filepath):
 
     # Find ChatHandler::Handle... functions
     # bool ChatHandler::HandleNameCommand(char* args)
-    func_pattern = re.compile(r'bool\s+ChatHandler::(Handle\w+Command)\s*\(char\*\s*\w*\)\s*\{(.*?)\n\}', re.DOTALL)
+    func_pattern = re.compile(r'bool\s+ChatHandler::(Handle\w+Command)\s*\(char\*\s*[^,)]*\)\s*\{(.*?)\n\}', re.DOTALL)
     
     matches = func_pattern.findall(content)
     results = {}
