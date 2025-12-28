@@ -108,7 +108,7 @@ def main():
         for func_name, args_str in sorted(all_commands.items()):
             # We assume ChatHandler::func_name serves as the pointer
             f.write(f"    if (handler == &ChatHandler::{func_name})\n")
-            f.write(f"        return \"Arguments: {args_str}\";\n")
+            f.write(f"        return \"Arguments: {args_str}\\nDefined in: ChatHandler::{func_name}\";\n")
             
         f.write("\n    return \"\";\n")
         f.write("}\n")
