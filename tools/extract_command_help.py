@@ -77,8 +77,7 @@ def scan_file(filepath):
     
     for func_name, body in matches:
         args = parse_args(body)
-        if args:
-            results[func_name] = " ".join(args)
+        results[func_name] = " ".join(args)
             
     return results
 
@@ -108,7 +107,11 @@ def main():
         for func_name, args_str in sorted(all_commands.items()):
             # We assume ChatHandler::func_name serves as the pointer
             f.write(f"    if (handler == &ChatHandler::{func_name})\n")
-            f.write(f"        return \"Arguments: {args_str}\\nDefined in: ChatHandler::{func_name}\";\n")
+            if args_str:
+                msg = f"Arguments: {args_str}\\nDefined in: ChatHandler::{func_name}\\nWARNING: Arguments were auto generated and may be incorrect, check function implementation."
+            else:
+                msg = f"Defined in: ChatHandler::{func_name}"
+            f.write(f"        return \"{msg}\";\n")
             
         f.write("\n    return \"\";\n")
         f.write("}\n")
