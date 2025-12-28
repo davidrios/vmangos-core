@@ -79,7 +79,11 @@ int kb_hit_return()
 #ifdef HAVE_READLINE
 #include <readline/history.h>
 #include <readline/readline.h>
+#include <sstream>
+#include <vector>
 #include "Chat/Chat.h"
+
+static ChatCommand* g_CurrentCompletionTable = nullptr;
 
 static void cli_process_line(char* line)
 {
@@ -102,26 +106,23 @@ static void cli_process_line(char* line)
 static char* cli_command_generator(const char* text, int state)
 {
     static int list_index, len;
-    static ChatCommand* cmdTable = nullptr;
 
     if (!state)
     {
         list_index = 0;
         len = strlen(text);
-        // Simplified: always complete from root table for now
-        // A more complex implementation would tokenize rl_line_buffer to find the current subcommand table
-        cmdTable = ChatHandler::GetCommandTablePublic();
     }
 
-    if (!cmdTable)
+    if (!g_CurrentCompletionTable)
         return nullptr;
 
     const char* name;
-    while ((name = cmdTable[list_index].Name))
+    while ((name = g_CurrentCompletionTable[list_index].Name))
     {
+        ChatCommand const& cmd = g_CurrentCompletionTable[list_index];
         list_index++;
 
-        if (strncmp(name, text, len) == 0)
+        if (cmd.AllowConsole && strncmp(name, text, len) == 0)
         {
             return strdup(name);
         }
@@ -130,8 +131,60 @@ static char* cli_command_generator(const char* text, int state)
     return nullptr;
 }
 
+static ChatCommand* GetCommandTableForContext(const char* text, int start)
+{
+    // Make a copy of the line up to 'start' to get the "parent" commands
+    // rl_line_buffer is a specialized readline variable containing the current line
+    if (start < 0 || start > (int)strlen(rl_line_buffer))
+        return ChatHandler::GetCommandTablePublic();
+
+    std::string context(rl_line_buffer, start);
+
+    // Tokenize by spaces
+    std::stringstream ss(context);
+    std::string token;
+    std::vector<std::string> tokens;
+    while (ss >> token)
+        tokens.push_back(token);
+
+    ChatCommand* table = ChatHandler::GetCommandTablePublic();
+
+    for (const auto& w : tokens)
+    {
+        bool found = false;
+        // Search for the word in the current table
+        for (int i = 0; table[i].Name != nullptr; ++i)
+        {
+            if (strcmp(table[i].Name, w.c_str()) == 0) // Exact match required for traversal
+            {
+                if (table[i].ChildCommands)
+                {
+                    table = table[i].ChildCommands;
+                    found = true;
+                }
+                else
+                {
+                    // Found command but no children, stop descending
+                    // This means we are trying to complete arguments for a command that has no subcommands
+                    return nullptr;
+                }
+                break;
+            }
+        }
+
+        // If a token in the path is not found, we can't offer valid completions
+        if (!found)
+            return nullptr;
+    }
+
+    return table;
+}
+
 static char** cli_attempted_completion_function(const char* text, int start, int end)
 {
+    // Calculate the table to be used by the generator
+    g_CurrentCompletionTable = GetCommandTableForContext(text, start);
+
     // Don't fall back to filename completion
     rl_attempted_completion_over = 1;
     return rl_completion_matches(text, cli_command_generator);
