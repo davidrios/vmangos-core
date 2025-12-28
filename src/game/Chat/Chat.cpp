@@ -1,3 +1,4 @@
+// clang-format off
 /*
  * Copyright (C) 2005-2011 MaNGOS <http://getmangos.com/>
  * Copyright (C) 2009-2011 MaNGOSZero <https://github.com/mangos/zero>
@@ -143,7 +144,7 @@ ChatCommand * ChatHandler::getCommandTable()
     {
         { "characters",     SEC_GAMEMASTER,     true,  &ChatHandler::HandleAccountCharactersCommand,   "", nullptr },
         { "cleardata",      SEC_PLAYER,         false, &ChatHandler::HandleAccountClearDataCommand,    "", nullptr },
-        { "create",         SEC_CONSOLE,        true,  &ChatHandler::HandleAccountCreateCommand,       "", nullptr },
+        { "create",         SEC_CONSOLE,        true,  &ChatHandler::HandleAccountCreateCommand,       "Create a new account", nullptr },
         { "delete",         SEC_CONSOLE,        true,  &ChatHandler::HandleAccountDeleteCommand,       "", nullptr },
         { "onlinelist",     SEC_CONSOLE,        true,  &ChatHandler::HandleAccountOnlineListCommand,   "", nullptr },
         { "lock",           SEC_PLAYER,         true,  &ChatHandler::HandleAccountLockCommand,         "", nullptr },
@@ -2091,6 +2092,12 @@ bool ChatHandler::ShowHelpForSubCommands(ChatCommand *table, char const* cmd)
 
         if (table[i].ChildCommands)
             list += " ...";
+
+        if (!table[i].Help.empty())
+        {
+            list += " - ";
+            list += table[i].Help;
+        }
     }
 
     if (list.empty())
