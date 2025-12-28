@@ -134,10 +134,10 @@ ChatCommand * ChatHandler::getCommandTable()
 
     static ChatCommand accountSetCommandTable[] =
     {
-        { "addon",          SEC_CONSOLE,        true,  &ChatHandler::HandleAccountSetAddonCommand,     "Set expansion addon level for an account\nArguments: [account_name: string] <expansion_level: integer>", nullptr },
-        { "gmlevel",        SEC_CONSOLE,        true,  &ChatHandler::HandleAccountSetGmLevelCommand,   "Set GM level for an account\nArguments: [account_name: string] <level: integer>", nullptr },
-        { "password",       SEC_CONSOLE,        true,  &ChatHandler::HandleAccountSetPasswordCommand,  "Set password for an account\nArguments: <account_name: string> <password: string> <password_confirm: string>", nullptr },
-        { "locked",         SEC_ADMINISTRATOR,  true,  &ChatHandler::HandleAccountSetLockedCommand,    "Set locked status for an account\nArguments: [account_name: string] <locked: integer>", nullptr },
+        { "addon",          SEC_CONSOLE,        true,  &ChatHandler::HandleAccountSetAddonCommand,     "", nullptr },
+        { "gmlevel",        SEC_CONSOLE,        true,  &ChatHandler::HandleAccountSetGmLevelCommand,   "", nullptr },
+        { "password",       SEC_CONSOLE,        true,  &ChatHandler::HandleAccountSetPasswordCommand,  "", nullptr },
+        { "locked",         SEC_ADMINISTRATOR,  true,  &ChatHandler::HandleAccountSetLockedCommand,    "", nullptr },
         { nullptr,          0,                  false, nullptr,                                        "", nullptr }
     };
 
@@ -1139,7 +1139,7 @@ ChatCommand * ChatHandler::getCommandTable()
         { "",              SEC_TICKETMASTER,  true,  &ChatHandler::HandleGMTicketGetByIdOrNameCommand,    "", nullptr },
         { nullptr,         0,                 false, nullptr,                                             "", nullptr }
     };
-    
+
     static ChatCommand serviceCommandTable[] =
     {
         { "del_characters",     SEC_ADMINISTRATOR,  true,  &ChatHandler::HandleServiceDeleteCharacters,   "", nullptr },
@@ -1410,7 +1410,7 @@ void ChatHandler::LoadRbacPermissions()
                 sLog.Out(LOG_DBERROR, LOG_LVL_ERROR, "Unknown RBAC permission id %u assigned to command '%s'!", permissionId, command.c_str());
                 continue;
             }
-            
+
             SetPermissionMaskForCommandInTable(commandTable, command.c_str(), permissionId);
 
         } while (result->NextRow());
@@ -2175,7 +2175,7 @@ bool ChatHandler::ShowHelpForCommand(ChatCommand *table, char const* cmd)
         if (ShowHelpForSubCommands(childCommands, showCommand ? showCommand->Name : ""))
             return true;
 
-    if (command && command->Help.empty())
+    if (command && help.empty())
         SendSysMessage(LANG_NO_HELP_CMD);
 
     return command || childCommands;
