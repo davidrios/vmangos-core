@@ -144,7 +144,7 @@ ChatCommand * ChatHandler::getCommandTable()
     {
         { "characters",     SEC_GAMEMASTER,     true,  &ChatHandler::HandleAccountCharactersCommand,   "", nullptr },
         { "cleardata",      SEC_PLAYER,         false, &ChatHandler::HandleAccountClearDataCommand,    "", nullptr },
-        { "create",         SEC_CONSOLE,        true,  &ChatHandler::HandleAccountCreateCommand,       "Create a new account", nullptr },
+        { "create",         SEC_CONSOLE,        true,  &ChatHandler::HandleAccountCreateCommand,       "Create a new account\nArguments: <account_name> <password>", nullptr },
         { "delete",         SEC_CONSOLE,        true,  &ChatHandler::HandleAccountDeleteCommand,       "", nullptr },
         { "onlinelist",     SEC_CONSOLE,        true,  &ChatHandler::HandleAccountOnlineListCommand,   "", nullptr },
         { "lock",           SEC_PLAYER,         true,  &ChatHandler::HandleAccountLockCommand,         "", nullptr },
@@ -2096,7 +2096,11 @@ bool ChatHandler::ShowHelpForSubCommands(ChatCommand *table, char const* cmd)
         if (!table[i].Help.empty())
         {
             list += " - ";
-            list += table[i].Help;
+            size_t newline = table[i].Help.find('\n');
+            if (newline != std::string::npos)
+                list += table[i].Help.substr(0, newline);
+            else
+                list += table[i].Help;
         }
     }
 
