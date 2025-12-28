@@ -24,26 +24,43 @@ def parse_args(body):
     lines = body.split('\n')
     for line in lines:
         for func, type_name in patterns:
-            if func in line:
-                # Try to guess variable name: type var = Extract...
-                # or var = Extract...
-                # var_name = ...
-                var_match = re.search(r'(\w+)\s*=\s*' + func, line)
-                var_name = "arg"
-                if var_match:
-                    var_name = var_match.group(1)
-                    # Clean up typical C++ variable names if they have pointer/ref syntax, though regex \w+ handles most
-                
-                # Special handling for specific types
-                if type_name == 'account':
-                    args.append(f"<{var_name}_name: string>")
-                elif type_name == '[optional]':
-                     # Optional args are usually followed by another extract, this is crude
-                     # ExtractOptNotLastArg usually returns a string
-                     args.append(f"[{var_name}: string]")
-                else:
-                    args.append(f"<{var_name}: {type_name}>")
-                break # Match first pattern per line
+            # First check if the function is present
+            if func not in line:
+                continue
+
+            # Requirement 1: Check if func is called with &args as first argument
+            # Regex: func \s* \( \s* &args \b
+            if not re.search(re.escape(func) + r'\s*\(\s*&args\b', line):
+                continue
+
+            var_name = "arg"
+            
+            # Requirement 2: Name extraction
+            # Priority 1: Assignment (type var = func(...) or var = func(...))
+            # Capture var name before the equals sign
+            assign_match = re.search(r'(\w+)\s*=\s*' + re.escape(func), line)
+            
+            found_name = False
+            if assign_match:
+                var_name = assign_match.group(1)
+                found_name = True
+            
+            if not found_name:
+                # Priority 2: Second argument (func(&args, var, ...))
+                # Capture the second argument name
+                # It might have optional & or * prefix or cast, but usually just a name or &name
+                arg_match = re.search(re.escape(func) + r'\s*\(\s*&args\s*,\s*(?:[&*])?(\w+)', line)
+                if arg_match:
+                    var_name = arg_match.group(1)
+            
+            # Special handling for specific types
+            if type_name == 'account':
+                args.append(f"<{var_name}_name: string>")
+            elif type_name == '[optional]':
+                 args.append(f"[{var_name}: string]")
+            else:
+                args.append(f"<{var_name}: {type_name}>")
+            break # Match first pattern per line
 
     return args
 
