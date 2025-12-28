@@ -2101,8 +2101,6 @@ bool ChatHandler::ShowHelpForSubCommands(ChatCommand *table, char const* cmd)
             help = autoHelp;
         else if (!table[i].Help.empty())
             help = table[i].Help;
-        else
-            help = autoHelp;
 
         if (!help.empty())
         {
